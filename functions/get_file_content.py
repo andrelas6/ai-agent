@@ -5,7 +5,7 @@ from functions.get_files_info import is_inside_dir
 
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
-        (is_inside, filepath) = is_inside_dir(working_directory, file_path)
+        (is_inside, filepath, _) = is_inside_dir(working_directory, file_path)
 
         if not is_inside:
             return f'Error: Cannot read "{filepath}" as it is outside the permitted working directory'

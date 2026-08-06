@@ -1,16 +1,22 @@
 import os
-from genericpath import isdir
 from pathlib import Path
 
-def is_inside_dir(work_dir: str, filepath: str) -> tuple[bool, str]:
+from openai.types.chat import (
+    ChatCompletionFunctionToolParam,
+    ChatCompletionToolUnionParam,
+)
+
+
+def is_inside_dir(work_dir: str, filepath: str) -> tuple[bool, str, str]:
     work_dir_abs = os.path.abspath(work_dir)
     full_path_target_directory = os.path.normpath(os.path.join(work_dir_abs, filepath))
-    working_dir_commonpath = os.path.commonpath([work_dir_abs, full_path_target_directory])
+    working_dir_commonpath = os.path.commonpath(
+        [work_dir_abs, full_path_target_directory]
+    )
     if working_dir_commonpath != work_dir_abs:
-        return (False, filepath)
+        return (False, filepath, full_path_target_directory)
     else:
-        return (True, filepath)
-
+        return (True, filepath, full_path_target_directory)
 
 
 def validate_directories(
@@ -24,7 +30,9 @@ def validate_directories(
 
     full_path_target_directory = os.path.normpath(os.path.join(work_dir_abs, directory))
 
-    (result_inside_dir, checked_file_or_dir) = is_inside_dir(working_directory, directory)
+    (result_inside_dir, checked_file_or_dir, fptd) = is_inside_dir(
+        working_directory, directory
+    )
 
     # if work_dir_abs != working_dir_common_path:
     if not result_inside_dir:
@@ -60,7 +68,11 @@ def get_files_info(working_directory: str, directory: str = ".", verbose=False) 
         )
     )
     files_info = "\n".join(items_in_directory)
-    header = f"Result for '{directory}' directory:" if directory != '.' else 'Result for current directory:'
+    header = (
+        f"Result for '{directory}' directory:"
+        if directory != "."
+        else "Result for current directory:"
+    )
 
     return get_result_str(header, files_info)
 
